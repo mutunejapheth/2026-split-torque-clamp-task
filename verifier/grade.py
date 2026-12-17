@@ -106,13 +106,15 @@ if solids:
 
     hole_lines = []
     for radius, axis, center in cylinders:
-        if abs(axis.z) > 0.10 or radius < 3.0 or radius > 20.0:
+        if radius < 3.0 or radius > 20.0:
             continue
         if math.hypot(center.x, center.y) < (result["bore_diameter"] / 2.0 if result["bore_diameter"] else 12.5):
             continue
 
-        direction = App.Vector(axis.x, axis.y, 0.0)
+        direction = App.Vector(axis.x, axis.y, axis.z)
         direction.normalize()
+        if direction.Length < 0.1:
+            continue
         duplicate_index = None
         for index, (old_radius, old_direction, old_center) in enumerate(hole_lines):
             cross = old_direction.cross(direction)
@@ -137,9 +139,9 @@ if solids:
         all_clear = True
         for radius, direction, center in hole_lines:
             bolt_radius = max(1.0, radius - 0.75)
-            bolt_center = center.sub(App.Vector(direction.x, direction.y, 0.0).multiply(extent))
+            bolt_center = center.sub(direction.multiply(extent))
             bolt = Part.makeCylinder(bolt_radius, 2.0 * extent, bolt_center,
-                                     App.Vector(direction.x, direction.y, 0.0))
+                                     direction)
             intersection = compound.common(bolt)
             if intersection.Volume > 0.01:
                 all_clear = False
@@ -148,8 +150,8 @@ if solids:
 
     if result["bore_diameter"] is not None:
         r0 = result["bore_diameter"] / 2.0 + 0.1
-        r1 = max(abs(bbox.XMin), abs(bbox.XMax),
-                 abs(bbox.YMin), abs(bbox.YMax)) + 2.0
+        r1 = (result["outer_radius"] if result["outer_radius"] is not None
+              else bbox.XLength / 2.0) + 2.0
         z_levels = [
             result["zmin"] + i
             for i in range(0, int(result["zmax"] - result["zmin"]) + 1)
@@ -241,19 +243,23 @@ def _run_cadquery(part_path):
 
     hole_lines = []
     for radius, axis, center in cylinders:
-        if abs(axis[2]) > 0.10 or radius < 3 or radius > 20:
+        if radius < 3 or radius > 20:
             continue
         if math.hypot(center[0], center[1]) < (bore_d / 2 if bore_d else 12.5):
             continue
-        length = math.sqrt(axis[0] ** 2 + axis[1] ** 2)
-        direction = (axis[0] / length, axis[1] / length)
+        length = math.sqrt(axis[0] ** 2 + axis[1] ** 2 + axis[2] ** 2)
+        if length < 0.1:
+            continue
+        direction = (axis[0] / length, axis[1] / length, axis[2] / length)
         duplicate_index = None
         for index, (old_radius, old_direction, old_center) in enumerate(hole_lines):
             cross = abs(old_direction[0] * direction[1] - old_direction[1] * direction[0])
             if cross < 0.05:
                 offset = (center[0] - old_center[0], center[1] - old_center[1])
-                normal = (-old_direction[1], old_direction[0])
-                if abs(offset[0] * normal[0] + offset[1] * normal[1]) < 0.25:
+                cross_x = old_direction[1] * offset[2] - old_direction[2] * offset[1]
+                cross_y = old_direction[2] * offset[0] - old_direction[0] * offset[2]
+                cross_z = old_direction[0] * offset[1] - old_direction[1] * offset[0]
+                if math.sqrt(cross_x ** 2 + cross_y ** 2 + cross_z ** 2) < 0.25:
                     duplicate_index = index
                     break
         if duplicate_index is not None:
@@ -274,8 +280,8 @@ def _run_cadquery(part_path):
                 2 * extent,
                 cq.Vector(center[0] - direction[0] * extent,
                           center[1] - direction[1] * extent,
-                          center[2]),
-                cq.Vector(direction[0], direction[1], 0),
+                          center[2] - direction[2] * extent),
+                cq.Vector(direction[0], direction[1], direction[2]),
             )
             if shape.intersect(bolt).Volume() > 0.01:
                 all_clear = False
@@ -287,8 +293,7 @@ def _run_cadquery(part_path):
     slit_through_full_height = False
     if bore_d is not None:
         r0 = bore_d / 2 + 0.1
-        r1 = max(abs(bbox.xmin), abs(bbox.xmax),
-                 abs(bbox.ymin), abs(bbox.ymax)) + 2.0
+        r1 = (outer_r if outer_r is not None else bbox.xlen / 2.0) + 2.0
         z_levels = [
             zmin + i
             for i in range(0, int(zmax - zmin) + 1)
