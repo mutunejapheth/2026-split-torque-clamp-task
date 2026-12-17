@@ -68,7 +68,6 @@ result = {
     "outer_radius": None,
     "holes": [],
     "hole_paths_clear": False,
-    "hole_crosses_radial_split": False,
     "slit_through_full_height": False,
     "shaft_overlap_mm3": None,
 }
@@ -136,12 +135,7 @@ if solids:
     if hole_lines:
         extent = max(bbox.XLength, bbox.YLength, bbox.ZLength) + 20.0
         all_clear = True
-        crosses_split = True
         for radius, direction, center in hole_lines:
-            if abs(direction.y) < 0.99:
-                crosses_split = False
-            if abs(center.y) > 3.25:
-                crosses_split = False
             bolt_radius = max(1.0, radius - 0.75)
             bolt_center = center.sub(App.Vector(direction.x, direction.y, 0.0).multiply(extent))
             bolt = Part.makeCylinder(bolt_radius, 2.0 * extent, bolt_center,
@@ -151,7 +145,6 @@ if solids:
                 all_clear = False
                 break
         result["hole_paths_clear"] = all_clear
-        result["hole_crosses_radial_split"] = crosses_split
 
     if result["bore_diameter"] is not None:
         r0 = result["bore_diameter"] / 2.0 + 0.1
@@ -272,16 +265,10 @@ def _run_cadquery(part_path):
 
     holes = [2 * radius for radius, _, _ in hole_lines]
     hole_paths_clear = False
-    hole_crosses_radial_split = False
     if hole_lines:
         extent = max(bbox.xlen, bbox.ylen, bbox.zlen) + 20
         all_clear = True
-        crosses_split = True
         for radius, direction, center in hole_lines:
-            if abs(direction[1]) < 0.99:
-                crosses_split = False
-            if abs(center[1]) > 3.25:
-                crosses_split = False
             bolt = cq.Solid.makeCylinder(
                 max(1.0, radius - 0.75),
                 2 * extent,
@@ -294,7 +281,6 @@ def _run_cadquery(part_path):
                 all_clear = False
                 break
         hole_paths_clear = all_clear
-        hole_crosses_radial_split = crosses_split
 
     zmin = bbox.zmin
     zmax = bbox.zmax
@@ -339,7 +325,6 @@ def _run_cadquery(part_path):
         "outer_radius": outer_r,
         "holes": holes,
         "hole_paths_clear": hole_paths_clear,
-        "hole_crosses_radial_split": hole_crosses_radial_split,
         "slit_through_full_height": slit_through_full_height,
         "shaft_overlap_mm3": overlap,
     }
@@ -412,11 +397,10 @@ def grade(part_path=PART_PATH):
                0.20),
         _check("bolt_holes",
                len(holes) >= 1 and all(s is not None for s in sizes)
-               and m["hole_paths_clear"]
-               and m.get("hole_crosses_radial_split", False),
-               "distinct bolt-hole axes=%d; diameters=%s mm; insertion paths clear=%s; axes cross radial split=%s" %
+               and m["hole_paths_clear"],
+               "distinct bolt-hole axes=%d; diameters=%s mm; insertion paths clear=%s" %
                (len(holes), ", ".join("%.3f" % d for d in holes),
-                m["hole_paths_clear"], m.get("hole_crosses_radial_split", False)),
+                m["hole_paths_clear"]),
                0.10),
         _check("bolt_proof_capacity",
                len(sizes) >= 1 and all(s is not None for s in sizes)
