@@ -31,7 +31,7 @@ for x, z in ((34.0, 12.0), (53.0, 28.0)):
     hole = Part.makeCylinder(
         7.75,
         100.0,
-        App.Vector(x, 0.0, z),
+        App.Vector(x, -50.0, z),
         App.Vector(0.0, 1.0, 0.0),
     )
     part = part.cut(hole)
