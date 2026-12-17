@@ -1,0 +1,7 @@
+{
+  "artifacts": [
+    "/app/part.FCStd",
+    "/app/part.py"
+  ],
+  "primary_artifact": "/app/part.FCStd"
+}

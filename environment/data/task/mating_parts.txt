@@ -1,0 +1,26 @@
+Mating handout
+
+shaft_25.step
+- Shaft axis: Z
+- Nominal shaft diameter: 25.000 mm
+- Shaft tolerance: h6 (ISO 286-2)
+- Maximum shaft diameter: 24.987 mm (the diameter of the supplied STEP part)
+- Minimum shaft diameter: 24.974 mm
+- Shaft length above Z = 0: 60 mm
+- Material: free-machining steel; no interference from the collar is permitted
+
+Design data
+- Collar material: normalized EN 10025-2 S355JR
+- Minimum yield strength for design: 355 MPa
+- Static friction coefficient at the shaft/collar interface: 0.15
+- Continuous duty torque: 150 N*m at 120 r/min
+- Bolt property class: ISO 898-1 class 8.8, metric coarse thread
+- Tightening method: controlled bolted-joint tightening, as defined for the selected fasteners
+- Use ISO 273 medium-series clearance holes and ISO 286-2 H7/h6 fit limits
+
+Design requirements
+- The shaft is not part of the delivered model.
+- Place the lower face of the clamp at Z = 0.
+- The clamp shall surround the shaft with the 25 mm H7 bore.
+- No geometry may occupy the cylindrical volume of the supplied shaft from
+  Z = 0 to Z = 60 mm.
