@@ -144,8 +144,6 @@ if solids:
                 crosses_split = False
             if abs(center.y) > 3.25:
                 crosses_split = False
-            if center.x < -0.05 or center.x > 36.05:
-                crosses_split = False
             bolt_radius = max(1.0, radius - 0.75)
             bolt_center = center.sub(App.Vector(direction.x, direction.y, 0.0).multiply(extent))
             bolt = Part.makeCylinder(bolt_radius, 2.0 * extent, bolt_center,
@@ -285,8 +283,6 @@ def _run_cadquery(part_path):
             if abs(direction[1]) < 0.99:
                 crosses_split = False
             if abs(center[1]) > 3.25:
-                crosses_split = False
-            if center[0] < -0.05 or center[0] > 36.05:
                 crosses_split = False
             bolt = cq.Solid.makeCylinder(
                 max(1.0, radius - 0.75),

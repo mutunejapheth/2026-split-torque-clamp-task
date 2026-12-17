@@ -27,7 +27,7 @@ part = part.fuse(ear1).fuse(ear2)
 
 # Two M14 fasteners use ISO 273 medium-series 15.5 mm clearance holes.
 # Each hole axis is Y-directed and passes through the split opening.
-for x, z in ((24.0, 12.0), (34.0, 28.0)):
+for x, z in ((34.0, 12.0), (53.0, 28.0)):
     hole = Part.makeCylinder(
         7.75,
         100.0,
