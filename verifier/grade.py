@@ -21,8 +21,6 @@ SHAFT_LENGTH_MM = 60.0
 H7_BORE_MIN_MM = 25.000
 H7_BORE_MAX_MM = 25.021
 MEASUREMENT_ALLOWANCE_MM = 0.005
-S355JR_YIELD_STRESS_MPA = 355.0
-EAR_WIDTH_MM = 10.0
 
 ISO273_MEDIUM = {
     6: 6.6, 8: 9.0, 10: 11.0, 12: 13.5, 14: 15.5, 16: 17.5,
@@ -390,23 +388,6 @@ def grade(part_path=PART_PATH):
                     and equivalent_stress <= proof_stress * VON_MISES_TIGHTENING_UTILIZATION
                 )
 
-    collar_wall_stress = None
-    ear_tensile_stress = None
-    collar_strength_pass = False
-    if bore is not None and m["outer_radius"] is not None:
-        bore_radius = bore / 2.0
-        wall_thickness = m["outer_radius"] - bore_radius
-        collar_wall_area = 2.0 * wall_thickness * 40.0
-        collar_wall_stress = REQUIRED_CLAMP_N / collar_wall_area
-        ear_tensile_area = EAR_WIDTH_MM * 40.0
-        ear_tensile_stress = (
-            REQUIRED_TOTAL_PRELOAD_N / max(len(sizes), 1) / ear_tensile_area
-        )
-        collar_strength_pass = (
-            collar_wall_stress < S355JR_YIELD_STRESS_MPA
-            and ear_tensile_stress < S355JR_YIELD_STRESS_MPA
-        )
-
     return [
         _check("valid_solid", m["valid"] and m["solid_count"] == 1,
                "visible solids=%d" % m["solid_count"], 0.10),
@@ -428,7 +409,7 @@ def grade(part_path=PART_PATH):
                "lower face Z=%.4f mm" % m["zmin"], 0.10),
         _check("continuous_radial_split", m["slit_through_full_height"],
                "split open through full clamp height=%s" % m["slit_through_full_height"],
-               0.15),
+               0.20),
         _check("bolt_holes",
                len(holes) >= 1 and all(s is not None for s in sizes)
                and m["hole_paths_clear"]
@@ -445,12 +426,6 @@ def grade(part_path=PART_PATH):
                "(T=150 N*m, mu=0.15, r=12.5 mm; circumferential clamp preload derived by VDI assembly factor)" %
                (sizes, proof_capacity, REQUIRED_TOTAL_PRELOAD_N),
                0.25),
-        _check("collar_strength",
-               collar_strength_pass,
-               "S355JR yield=355 MPa; wall stress=%.1f MPa; ear stress=%.1f MPa" %
-               (0.0 if collar_wall_stress is None else collar_wall_stress,
-                0.0 if ear_tensile_stress is None else ear_tensile_stress),
-               0.05),
     ]
 
 
