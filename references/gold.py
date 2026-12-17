@@ -51,10 +51,10 @@ ear1 = Part.makeBox(42.0, 10.0, thickness, App.Vector(20.0, 3.0, 0.0))
 ear2 = Part.makeBox(42.0, 10.0, thickness, App.Vector(20.0, -13.0, 0.0))
 part = part.fuse(ear1).fuse(ear2)
 
-for x, z in ((34.0, 12.0), (53.0, 28.0)):
+for x, z in ((24.0, 12.0), (34.0, 28.0)):
     hole = Part.makeCylinder(
-        7.75, 30.0,
-        App.Vector(x, -15.0, z),
+        7.75, 100.0,
+        App.Vector(x, 0.0, z),
         App.Vector(0.0, 1.0, 0.0)
     )
     part = part.cut(hole)

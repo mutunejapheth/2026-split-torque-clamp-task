@@ -13,7 +13,14 @@ axis on Z. The shaft occupies Z = 0 to 60 mm and must not be modified.
 - Use property class 8.8 metric coarse-thread bolts. Select the bolt size,
   count, clamp section, and ears from the load calculation; no bolt diameter,
   outside diameter, or collar thickness is prescribed.
-- Use a controlled bolted-joint tightening method suitable for the selected fasteners.
+- Use a torque-angle controlled tightening method suitable for the selected
+  fasteners. Determine and state the target preload from the VDI 2230-1
+  tightening method, including a 1.60 assembly-scatter factor and
+  tightening-torsion effects. Account for a tightening shear stress equal to
+  15 percent of the axial preload stress. With the 150 N*m torque,
+  0.15 friction coefficient, and 12.5 mm shaft radius, the required clamp
+  force is 80000 N and the required total preload is 128000 N. Verify the
+  maximum combined fastener stress against the ISO 898-1 proof stress.
 - Do not use a separate torque-transfer element.
 - Do not add a key, set screw, adhesive, washer, or other separate torque
   transfer element.
@@ -40,3 +47,5 @@ Save the one visible, valid collar solid as `/app/part.FCStd` and include the
 complete builder script at `/app/part.py`. The builder must use the supplied
 coordinate system and must not include the reference shaft in the delivered
 collar. Both `/app/part.FCStd` and `/app/part.py` are required deliverables.
+The builder script itself must create `/app/part.py` as a copy of the complete
+builder when it is executed outside a pre-populated `/app` directory.
