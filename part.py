@@ -19,10 +19,10 @@ split = Part.makeBox(36.0, 6.0, thickness + 2.0,
                      App.Vector(0.0, -3.0, -1.0))
 part = part.cut(split)
 
-ear1 = Part.makeBox(42.0, 10.0, thickness,
+ear1 = Part.makeBox(50.0, 16.0, thickness,
                     App.Vector(20.0, 3.0, 0.0))
-ear2 = Part.makeBox(42.0, 10.0, thickness,
-                    App.Vector(20.0, -13.0, 0.0))
+ear2 = Part.makeBox(50.0, 16.0, thickness,
+                    App.Vector(20.0, -19.0, 0.0))
 part = part.fuse(ear1).fuse(ear2)
 
 # Two M14 fasteners use ISO 273 medium-series 15.5 mm clearance holes.

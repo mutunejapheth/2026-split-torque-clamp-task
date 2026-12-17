@@ -47,8 +47,8 @@ part = part.cut(Part.makeCylinder(12.5105, thickness))
 slit = Part.makeBox(36.0, 6.0, thickness + 2.0, App.Vector(0.0, -3.0, -1.0))
 part = part.cut(slit)
 
-ear1 = Part.makeBox(42.0, 10.0, thickness, App.Vector(20.0, 3.0, 0.0))
-ear2 = Part.makeBox(42.0, 10.0, thickness, App.Vector(20.0, -13.0, 0.0))
+ear1 = Part.makeBox(50.0, 16.0, thickness, App.Vector(20.0, 3.0, 0.0))
+ear2 = Part.makeBox(50.0, 16.0, thickness, App.Vector(20.0, -19.0, 0.0))
 part = part.fuse(ear1).fuse(ear2)
 
 for x, z in ((34.0, 12.0), (53.0, 28.0)):
