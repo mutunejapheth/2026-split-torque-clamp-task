@@ -16,9 +16,11 @@ axis on Z. The shaft occupies Z = 0 to 60 mm and must not be modified.
 - Use a controlled tightening method suitable for the selected fasteners.
   Apply the VDI 2230-1 tightening method, derive the target preload from the
   specified torque, friction coefficient, shaft radius, and assembly scatter,
-  and account for tightening-torsion effects. State the factors used rather
-  than relying on an unstated constant. Verify the maximum combined fastener
-  stress against the ISO 898-1 proof stress.
+  and account for tightening-torsion effects. Use an assembly-scatter factor
+  of 1.60 and a tightening shear stress equal to 15 percent of the axial
+  preload stress, as applicable to the controlled bolted-joint calculation.
+  State the factors used and verify the maximum combined fastener stress
+  against the ISO 898-1 proof stress.
 - Do not use a separate torque-transfer element.
 - Do not add a key, set screw, adhesive, washer, or other separate torque
   transfer element.

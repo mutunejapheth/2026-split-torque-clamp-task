@@ -12,9 +12,7 @@ TORQUE_NMM = 150000.0
 FRICTION = 0.15
 SHAFT_RADIUS_MM = 12.5
 VON_MISES_TIGHTENING_UTILIZATION = 1.00
-REQUIRED_CLAMP_N = TORQUE_NMM / (FRICTION * SHAFT_RADIUS_MM)
 ASSEMBLY_SCATTER_FACTOR = 1.60
-REQUIRED_TOTAL_PRELOAD_N = ASSEMBLY_SCATTER_FACTOR * REQUIRED_CLAMP_N
 TIGHTENING_TORSION_RATIO = 0.15
 MAX_SHAFT_DIAMETER_MM = 24.987
 SHAFT_LENGTH_MM = 60.0
@@ -34,6 +32,15 @@ NOMINAL_DIAMETER_MM = {
     6: 6.0, 8: 8.0, 10: 10.0, 12: 12.0, 14: 14.0, 16: 16.0,
     18: 18.0, 20: 20.0, 22: 22.0, 24: 24.0, 27: 27.0, 30: 30.0,
 }
+
+
+def split_collar_load_model():
+    """Return the interface normal force and scatter-adjusted bolt preload."""
+    interface_normal_force_n = TORQUE_NMM / (FRICTION * SHAFT_RADIUS_MM)
+    assembly_preload_n = ASSEMBLY_SCATTER_FACTOR * interface_normal_force_n
+    return interface_normal_force_n, assembly_preload_n
+
+
 def _freecad_measurement_script(part_path, output_path):
     return r'''
 import json
@@ -350,6 +357,7 @@ def _check(name, passed, measured, weight):
 
 def grade(part_path=PART_PATH):
     m = measure_part(part_path)
+    interface_normal_force_n, split_collar_preload_n = split_collar_load_model()
     bore = m["bore_diameter"]
     clearance = (bore - MAX_SHAFT_DIAMETER_MM) if bore is not None else None
     holes = m["holes"]
@@ -366,7 +374,7 @@ def grade(part_path=PART_PATH):
             if size is not None:
                 proof_stress = 580.0 if size <= 16 else 600.0
                 proof_capacity += TENSILE_AREA_MM2[size] * proof_stress
-                preload_per_bolt = REQUIRED_TOTAL_PRELOAD_N / len(sizes)
+                preload_per_bolt = split_collar_preload_n / len(sizes)
                 axial_stress = preload_per_bolt / TENSILE_AREA_MM2[size]
                 tightening_shear = TIGHTENING_TORSION_RATIO * axial_stress
                 equivalent_stress = math.sqrt(
@@ -409,11 +417,11 @@ def grade(part_path=PART_PATH):
                0.10),
         _check("bolt_proof_capacity",
                len(sizes) >= 1 and all(s is not None for s in sizes)
-               and proof_capacity >= REQUIRED_TOTAL_PRELOAD_N
+               and proof_capacity >= split_collar_preload_n
                and tightening_stress_pass,
-               "inferred metric sizes=%s; total proof capacity=%.1f N; required=%.1f N "
-               "(T=150 N*m, mu=0.15, r=12.5 mm; circumferential clamp preload derived by VDI assembly factor)" %
-               (sizes, proof_capacity, REQUIRED_TOTAL_PRELOAD_N),
+               "inferred metric sizes=%s; total proof capacity=%.1f N "
+               "(split-collar interface normal force=%.1f N; VDI scatter-adjusted total preload=%.1f N)" %
+               (sizes, proof_capacity, interface_normal_force_n, split_collar_preload_n),
                0.25),
     ]
 
